@@ -16,6 +16,7 @@ Convertir el documento del proyecto (Caso A: Triage de reportes ciudadanos de Se
 
 ## Entradas que necesitas
 - **Documento del proyecto:** objetivo, usuarios, entidades, roles, reglas logicas de priorizacion y requisitos funcionales/no funcionales
+- El **reporte final del Orquestador Frontend** (`agents/frontend/01-orquestador.md`): API esperada por el frontend, requisitos de sesion y seguridad, y supuestos tomados. El backend debe implementar esa API tal como se definio, o acordar los cambios con el Orquestador Frontend
 - La **definicion de cada agente del equipo backend**
 - Restricciones tecnicas: stack obligatorio, versiones, politicas de seguridad, contenedores y arquitectura
 
@@ -44,17 +45,21 @@ El backend debe operar como una plataforma institucional robusta y auditable. No
 | CRUD Backend (`05-crud-backend.md`) | Modulos de gestion de reportes ciudadanos, folios, evidencias, estados, areas y notificaciones |
 | Integrador Modulos Backend (`06-integrador-modulos-backend.md`) | Ensamblaje de servicios, conexion entre capas, motor de triage/PLN y Swagger unificado |
 | QA Backend (`07-qa-backend.md`) | Revision independiente de compilacion, pruebas de integracion, seguridad, rate limiting y auditoria |
-| Despliegue Backend (`08-despliegue-backend.md`) | Orquestacion final con Docker Compose, variables de entorno, healthchecks y entrega al equipo frontend |
+| Despliegue Backend (`08-integrador-api.md`) | Orquestacion final con Docker Compose, variables de entorno, healthchecks y entrega al equipo frontend |
+| Seguridad Backend (`09-seguridad-backend.md`) | Revision independiente de seguridad: autenticacion, permisos por rol, entradas hostiles, secretos, datos personales y Docker |
 
 ## Plan de fases
 | Fase | Agentes | Condiciones para iniciar |
 | ---- | ------- | ------------------------ |
-| 1 | Arquitecto Backend (`02-arquitecto-backend.md`) | Documento del proyecto aprobado |
+| 1 | Arquitecto Backend (`02-arquitecto-backend.md`) | Documento del proyecto aprobado y reporte final del Orquestador Frontend recibido |
 | 2 | Base de Datos (`03-base-de-datos.md`) | Arquitectura definida, estructura base de Spring Boot compila y contenedor Docker PostgreSQL definido |
-| 3 | Autenticador Backend (`04-autenticador-backend.md`), CRUD Backend **en paralelo** | Esquema Prisma migrado en PostgreSQL, contratos y DTOs publicados por el Arquitecto |
-| 4 | Integrador Modulos Backend | Modulos de autenticacion, seguridad y CRUD terminados sin errores de compilacion |
-| 5 | QA Backend | Backend integrado, levantado en Docker y con Swagger activo |
-| 6 | Despliegue Backend | Reporte de QA Backend limpio y sin vulnerabilidades criticas |
+| 3 | Autenticador Backend (`04-autenticador-backend.md`), CRUD Backend (`05-crud-backend.md`) **en paralelo** | Esquema Prisma migrado en PostgreSQL, contratos y DTOs publicados por el Arquitecto |
+| 4 | Integrador Modulos Backend (`06-integrador-modulos-backend.md`) | Modulos de autenticacion, seguridad y CRUD terminados sin errores de compilacion |
+| 5 | QA Backend (`07-qa-backend.md`) | Backend integrado, levantado en Docker y con Swagger activo |
+| 6 | Seguridad Backend (`09-seguridad-backend.md`) | Reporte de QA Backend entregado y sin defectos bloqueantes de compilacion o de flujo |
+| 7 | Correcciones: agentes responsables de cada defecto o hallazgo, con re-verificacion de QA Backend y Seguridad Backend | Reporte de QA y reporte de seguridad entregados, con cada defecto asignado a su agente |
+| 8 | Despliegue Backend (`08-integrador-api.md`) | Reporte de QA limpio y reporte de seguridad sin hallazgos de severidad alta |
+| 9 | Entrega al frontend: Orquestador Backend con QA Backend (prueba de humo sobre el entorno desplegado) | Backend levantado con `docker compose up`, healthchecks en verde y Swagger accesible |
 
 ## Responsabilidades
 1. Redactar para cada agente un encargo que incluya: que construir, que contrato consume, que contrato publica y como se verificara
@@ -75,8 +80,11 @@ El backend debe operar como una plataforma institucional robusta y auditable. No
 4. Lanzar la fase 2 (`03-base-de-datos.md`) y verificar el levantamiento de PostgreSQL en Docker y migraciones Prisma
 5. Lanzar la fase 3 en paralelo (`04-autenticador-backend.md` y el agente CRUD correspondiente) con encargos independientes
 6. Lanzar la fase 4 (Integrador Modulos Backend) para consolidar modulos y documentacion Swagger
-7. Lanzar la fase 5 (QA Backend) y gestionar correcciones hasta obtener un reporte limpio
-8. Lanzar la fase 6 (Despliegue Backend) y entregar el resumen final con la URL de Swagger para el frontend
+7. Lanzar la fase 5 (`07-qa-backend.md`) y recibir el reporte de defectos
+8. Lanzar la fase 6 (`09-seguridad-backend.md`) y recibir el informe de hallazgos de seguridad
+9. Lanzar la fase 7: asignar cada defecto y hallazgo a su agente responsable, y pedir a QA y Seguridad que re-verifiquen solo lo corregido. Si un defecto sigue abierto despues de 3 iteraciones, escalarlo al usuario
+10. Lanzar la fase 8 (`08-integrador-api.md`) y verificar que el backend arranque con un solo comando
+11. Lanzar la fase 9: ejecutar una prueba de humo sobre el entorno desplegado (login, crear reporte, consultar prioridad y regla aplicada) y entregar al Orquestador Frontend (`01-orquestador.md`) el resumen final con la URL de Swagger
 
 ## Criterio para pasar de fase
 - [ ] La fase anterior compila sin errores en Spring Boot y levanta en Docker
@@ -89,4 +97,6 @@ El backend debe operar como una plataforma institucional robusta y auditable. No
 - Tabla de agentes backend con su estado
 - Lista de contratos OpenAPI y modelos Prisma vigentes
 - Defectos encontrados por QA Backend, con el agente responsable y su estado
+- Hallazgos de Seguridad Backend, con su severidad, el agente responsable y su estado
+- Resultado de la prueba de humo sobre el entorno desplegado
 - Instrucciones y endpoints de Swagger para que el equipo Frontend (`08-integrador-api.md`) conecte la aplicacion
