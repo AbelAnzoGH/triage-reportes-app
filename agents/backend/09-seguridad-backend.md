@@ -1,4 +1,3 @@
-
 ---
 nombre: seguridad-backend
 descripcion: Agente de la fase 6 del backend. Revisión independiente de seguridad de la API y la base de datos: autenticación, permisos por rol, validación de entradas, secretos y protección de datos personales. No corrige código, reporta hallazgos con severidad.
